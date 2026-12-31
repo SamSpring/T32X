@@ -21,14 +21,14 @@ The reference setup uses Apple silicon, macOS 27.3, T3 Code (Beta) 0.1.18, the C
 Review the [installer](install.sh), [build script](build.sh) and [security notes](SECURITY.md) first. Run these commands in Terminal.
 
 ```sh
-git clone --branch v0.1.1 --depth 1 https://github.com/SamSpring/T32X.git
+git clone --branch v0.1.2 --depth 1 https://github.com/SamSpring/T32X.git
 cd T32X
 ./install.sh
 ```
 
 The installer builds and locally signs the menu, checks the Python environment with isolated tests and opens `~/Applications/T32X.app`. It keeps versioned bridge code and pairing state under `~/Library/Application Support/T32X`. You can close Terminal after it finishes.
 
-1. Open the two-arrow menu and choose **Connect T3**. Review the access prompt and accept the local invitation in T3. A single Mac desktop is supported.
+1. Click the **2** with arrows in the menu bar and choose **Connect T3**. Review the access prompt and accept the local invitation in T3. A single Mac desktop is supported.
 2. Open an eligible chat under **T32X** in T3 and the same project in regular Codex. Use a disposable chat with limited permissions for your first check.
 3. Wait for each reply before switching. For a new chat, use an existing T32X project, a supported Codex model and a plain text first message. The first message creates one conversation in Codex. Use Codex for files, approvals and tool details.
 4. **Open at Login** starts T32X and opens Codex when you sign in. T3’s launch preference stays as you set it. **Stop T32X** disconnects the bridge and leaves both desktop apps open. **Quit** also closes the menu.

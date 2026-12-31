@@ -5,6 +5,32 @@ import ServiceManagement
 let lavender = Color(red:0.84, green:0.75, blue:1)
 let sea = Color(red:0.55, green:0.90, blue:0.79)
 let ink = Color(red:0.12, green:0.085, blue:0.18)
+let brandBackground = Color(red:18.0/255, green:17.0/255, blue:26.0/255)
+
+@MainActor enum Brand {
+    static let wordmark = image("wordmark","svg")
+    static let statusIcon: NSImage = {
+        let icon = image("T32XTemplate","pdf")
+        icon.isTemplate = true
+        icon.size = NSSize(width:18,height:18)
+        return icon
+    }()
+    private static func image(_ name:String, _ ext:String) -> NSImage {
+        guard let url = Bundle.main.url(forResource:name,withExtension:ext),
+              let result = NSImage(contentsOf:url), result.isValid else {
+            fatalError("Missing T32X artwork: \(name)")
+        }
+        return result
+    }
+    static func check() {
+        let appIcon = image("AppIcon","icns")
+        precondition(appIcon.representations.contains { $0.pixelsWide == 1024 })
+        precondition(Bundle.main.object(forInfoDictionaryKey:"CFBundleIconFile") as? String == "AppIcon.icns")
+        precondition(wordmark.size.width > 3 * wordmark.size.height)
+        precondition(statusIcon.isTemplate && statusIcon.size == NSSize(width:18,height:18))
+        print("Verified horizontal logo, square app icon and 18 pt menu bar template")
+    }
+}
 
 struct LoginSwitch: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -33,7 +59,9 @@ struct Panel: View {
     var body: some View {
         VStack(alignment:.leading,spacing:14) {
             HStack {
-                Text("T32X").font(.system(size:23,weight:.bold,design:.rounded))
+                Image(nsImage:Brand.wordmark).resizable().scaledToFit()
+                    .frame(width:114,height:35,alignment:.leading)
+                    .accessibilityLabel("T32X")
                 Spacer()
                 Label(bridge.title,systemImage:bridge.ready ? "checkmark.circle.fill" : "circle.dotted")
                     .font(.system(size:12,weight:.semibold)).foregroundStyle(status)
@@ -107,7 +135,11 @@ struct Panel: View {
             }.font(.system(size:12,weight:.medium)).buttonStyle(.plain)
         }
         .padding(18).frame(width:348)
-        .background(LinearGradient(colors:[Color(red:0.15,green:0.12,blue:0.20),Color(red:0.071,green:0.067,blue:0.102)],startPoint:.topTrailing,endPoint:.bottomLeading))
+        .background(LinearGradient(stops:[
+            .init(color:brandBackground, location:0.14),
+            .init(color:Color(red:0.15,green:0.12,blue:0.20), location:0.55),
+            .init(color:brandBackground, location:1)
+        ],startPoint:.top,endPoint:.bottom))
         .preferredColorScheme(.dark)
     }
 }
@@ -137,6 +169,7 @@ struct MenuPlacement {
         return (host,size)
     }
     @MainActor static func check() {
+        Brand.check()
         var sizes: [NSSize] = []
         for state in 0..<7 {
             let model = Bridge()
@@ -231,13 +264,13 @@ final class Controller: NSObject, NSApplicationDelegate {
             Task { @MainActor in self?.bridge.tick() }
         }
         clock?.tolerance = 0.25
-        if bridge.first { toggle() }
+        let verify = CommandLine.arguments.contains("--verify-menu")
+        if bridge.first || verify { showMenu(checkInstallation:verify && !bridge.first) }
     }
     func icon(_ title: String) {
         guard let button = item.button, button.toolTip != "T32X · " + title else { return }
-        let symbol = bridge.ready ? "arrow.left.arrow.right.circle.fill" :
-            bridge.active ? "arrow.triangle.2.circlepath" : "pause.circle"
-        button.image = NSImage(systemSymbolName:symbol, accessibilityDescription:"T32X")
+        button.image = Brand.statusIcon
+        button.appearsDisabled = !bridge.active && !bridge.waiting
         button.toolTip = "T32X · " + title
         button.setAccessibilityLabel("T32X · " + title)
     }
@@ -253,6 +286,9 @@ final class Controller: NSObject, NSApplicationDelegate {
             "version":Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "dev", "process":ProcessInfo.processInfo.processIdentifier,
             "screen":NSStringFromRect(screen.frame),"usable":NSStringFromRect(safe),
             "popover":NSStringFromRect(window.frame),"content":NSStringFromRect(content),
+            "template":item.button?.image === Brand.statusIcon && Brand.statusIcon.isTemplate,
+            "iconSize":NSStringFromSize(Brand.statusIcon.size),
+            "menuButton":NSStringFromRect(item.button?.window?.frame ?? .zero),
             "fits":safe.contains(window.frame) && window.frame.contains(content)
                     && content.width >= measured.width && content.height >= measured.height
         ]
@@ -262,6 +298,9 @@ final class Controller: NSObject, NSApplicationDelegate {
     }
     @objc func toggle() {
         if pop.isShown { pop.performClose(nil); return }
+        showMenu(checkInstallation:false)
+    }
+    func showMenu(checkInstallation:Bool) {
         guard let button = item.button, let screen = button.window?.screen ?? NSScreen.main else { return }
         bridge.loginState()
         bridge.tick()
@@ -275,6 +314,13 @@ final class Controller: NSObject, NSApplicationDelegate {
         fitShownMenu(host,on:screen,measured:size,record:false)
         DispatchQueue.main.asyncAfter(deadline:.now()+0.25) { [weak self,weak host] in
             if let host { self?.fitShownMenu(host,on:screen,measured:size,record:true) }
+        }
+        if checkInstallation {
+            // End the install check without sending any keys to a focused control.
+            DispatchQueue.main.asyncAfter(deadline:.now()+60) { [weak self,weak host] in
+                guard let self, let host, self.pop.contentViewController === host else { return }
+                self.pop.performClose(nil)
+            }
         }
     }
     func applicationDidChangeScreenParameters(_ note: Notification) {

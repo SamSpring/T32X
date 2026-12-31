@@ -9,11 +9,12 @@
   <meta property="og:description" content="Pick up a conversation in either desktop app on the same Mac. An experimental source build for macOS.">
   <meta property="og:type" content="website">
   <title>T32X · One chat across T3 Code and Codex</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" sizes="128x128" href="icon.png">
+  <link rel="stylesheet" href="style.css?v=0.1.2">
 </head>
 <body>
 <header class="wrap">
-  <a href="./" class="brand"><span aria-hidden="true">⇄</span>T32X</a>
+  <a href="./" class="brand"><img src="wordmark.svg" width="144" height="43" alt="T32X"></a>
   <nav aria-label="Main"><a href="#guide">Setup</a><a href="#questions">FAQ</a><a class="out" href="https://github.com/SamSpring/T32X">GitHub ↗</a></nav>
 </header>
 <main>
@@ -24,12 +25,12 @@
       <p class="intro">Start in one app. After the reply, pick up the same conversation in the other. T32X keeps both views connected on your Mac.</p>
       <div class="actions">
         <a class="primary" href="#guide">Set up on Mac <span aria-hidden="true">↓</span></a>
-        <a href="https://github.com/SamSpring/T32X/tree/v0.1.1">Browse source ↗</a>
+        <a href="https://github.com/SamSpring/T32X/tree/v0.1.2">Browse source ↗</a>
       </div>
-      <p class="version">v0.1.1 &nbsp;·&nbsp; Build from source &nbsp;·&nbsp; Plain text</p>
+      <p class="version">v0.1.2 &nbsp;·&nbsp; Build from source &nbsp;·&nbsp; Plain text</p>
     </div>
     <figure>
-      <div class="panel"><img src="menu.png" width="348" height="383" alt="T32X connected to T3 Code and Codex. The menu includes Stop T32X, Open at Login and Check for Updates."></div>
+      <div class="panel"><img src="menu.png?v=0.1.2" width="348" height="392" alt="T32X connected to T3 Code and Codex. The menu includes Stop T32X, Open at Login and Check for Updates."></div>
       <figcaption>Mac menu preview with sample counts</figcaption>
     </figure>
   </section>
@@ -65,12 +66,12 @@
         <div class="warning"><b>Check your permissions.</b> Pairing lets T3 see eligible chats and send with their existing Codex permissions. Full access can run commands, edit files and use the network without asking.</div>
       </div>
       <ol>
-        <li><h3>Review the source</h3><p>Check the <a href="https://github.com/SamSpring/T32X/blob/v0.1.1/install.sh">installer ↗</a> before running these commands in Terminal.</p>
-          <div class="code"><pre id="commands">git clone --branch v0.1.1 --depth 1 https://github.com/SamSpring/T32X.git
+        <li><h3>Review the source</h3><p>Check the <a href="https://github.com/SamSpring/T32X/blob/v0.1.2/install.sh">installer ↗</a> before running these commands in Terminal.</p>
+          <div class="code"><pre id="commands">git clone --branch v0.1.2 --depth 1 https://github.com/SamSpring/T32X.git
 cd T32X
 ./install.sh</pre><button type="button" id="copy">Copy commands</button></div>
         </li>
-        <li><h3>Connect T3</h3><p>Use the two arrows in the menu bar. Choose <b>Connect T3</b>, review access, then accept the invitation in T3 Code.</p></li>
+        <li><h3>Connect T3</h3><p>Click the <b>2</b> with arrows in the menu bar. Choose <b>Connect T3</b>, review access, then accept the invitation in T3 Code.</p></li>
         <li><h3>Open a chat under T32X</h3><p>Keep Codex open and wait for each reply before switching. Turn on <b>Open at Login</b> to start T32X and Codex when you sign in.</p></li>
       </ol>
     </div>
