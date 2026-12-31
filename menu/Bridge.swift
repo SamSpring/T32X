@@ -71,7 +71,7 @@ final class Bridge: ObservableObject {
         do {
             if value { try service.register() } else { try service.unregister() }
             problem = ""
-        } catch { problem = "Check T32X in System Settings → Login Items." }
+        } catch { problem = "Check Login Items in System Settings." }
         loginState()
     }
     func start() {
@@ -107,7 +107,7 @@ final class Bridge: ObservableObject {
             child = p
             active = true
             title = first ? "Pairing" : "Starting"
-        } catch { problem = "Couldn’t start the bridge. Check the installation." }
+        } catch { problem = "Couldn’t start · Check the installation" }
     }
     func stop() {
         retry = nil
@@ -139,7 +139,7 @@ final class Bridge: ObservableObject {
                 title = "Reconnecting"
                 retry = Date().addingTimeInterval(8)
             } else {
-                problem = "Check Codex and the startup log before retrying."
+                problem = "Startup failed · Show log"
             }
         }
         if exiting { NSApp.reply(toApplicationShouldTerminate:true); return }
@@ -157,7 +157,7 @@ final class Bridge: ObservableObject {
             if let stopTime, Date().timeIntervalSince(stopTime) > 12 {
                 stopping = false
                 stopped = nil
-                problem = "Still working. Wait for the reply before stopping."
+                problem = "Wait for the reply before stopping."
                 if exiting { exiting = false; NSApp.reply(toApplicationShouldTerminate:false) }
             }
             return

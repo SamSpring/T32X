@@ -52,7 +52,10 @@ struct Panel: View {
                 }
                 Divider()
                 HStack {
-                    if let count = bridge.counts {
+                    if !bridge.problem.isEmpty {
+                        Button(bridge.problem) { bridge.showLog() }.foregroundStyle(.orange)
+                            .font(.system(size:12,weight:.medium)).buttonStyle(.plain)
+                    } else if let count = bridge.counts {
                         Label("\(count.groups) projects",systemImage:"folder")
                         Spacer()
                         Label("\(count.rows) chats",systemImage:"bubble.left.and.bubble.right")
@@ -94,10 +97,6 @@ struct Panel: View {
                         .toggleStyle(LoginSwitch()).disabled(bridge.first)
                 }
             }
-            if !bridge.problem.isEmpty {
-                Button(bridge.problem) { bridge.showLog() }.foregroundStyle(.orange)
-                    .font(.caption).buttonStyle(.plain).lineLimit(2).frame(maxWidth:.infinity,alignment:.leading)
-            }
             Divider()
             HStack {
                 Button(action:bridge.update) { Label(bridge.action,systemImage:"arrow.triangle.2.circlepath") }
@@ -113,6 +112,69 @@ struct Panel: View {
     }
 }
 
+// NSStatusItem coordinates and visibleFrame both use AppKit screen points.
+// A second display can have either coordinate negative. Do not assume (0, 0).
+struct MenuPlacement {
+    static func safeArea(_ screen: NSScreen) -> NSRect {
+        let frame = screen.frame
+        var safe = screen.visibleFrame.intersection(frame).insetBy(dx:8, dy:5)
+        let bar = max(NSStatusBar.system.thickness, screen.safeAreaInsets.top)
+        safe.size.height = min(safe.maxY,frame.maxY-bar-5) - safe.minY
+        return safe
+    }
+    static func fit(_ frame: NSRect, in safe: NSRect) -> NSRect {
+        var rect = frame
+        rect.origin.x = max(safe.minX,min(frame.minX,safe.maxX-frame.width))
+        rect.origin.y = max(safe.minY,min(frame.minY,safe.maxY-frame.height))
+        return rect
+    }
+    @MainActor static func measure(_ bridge: Bridge) -> (NSHostingController<Panel>, NSSize) {
+        let host = NSHostingController(rootView:Panel(bridge:bridge))
+        let measured = host.view.fittingSize
+        let size = NSSize(width:ceil(measured.width), height:ceil(measured.height))
+        host.sizingOptions = []
+        host.view.setFrameSize(size)
+        return (host,size)
+    }
+    @MainActor static func check() {
+        var sizes: [NSSize] = []
+        for state in 0..<7 {
+            let model = Bridge()
+            switch state {
+            case 0: model.first = true
+            case 1: model.problem = "Startup failed · Show log"
+            case 2: model.approval = true
+            case 3: model.title = "Waiting for drive"; model.waiting = true
+            case 4: model.busy = true; model.active = true
+            case 5: model.action = "Up to date · Check again"; model.counts = Counts(pid:0, groups:80, rows:345)
+            default: break
+            }
+            sizes.append(measure(model).1)
+        }
+        guard let size = sizes.first, sizes.allSatisfy({ $0 == size }),
+              size.width == 348, size.height < 435 else {
+            print("Unexpected sizes",sizes)
+            exit(1)
+        }
+        var tests = 0
+        let areas = NSScreen.screens.map { safeArea($0) } + [
+            NSRect(x:-1432,y:64,width:1424,height:808),
+            NSRect(x:20,y:-720,width:1004,height:696),
+            NSRect(x:1448,y:5,width:1180,height:560)
+        ]
+        for safe in areas {
+            for x in [safe.minX, safe.midX, safe.maxX] {
+                for y in [safe.minY-40,safe.maxY-200,safe.maxY-420] {
+                    let desired = NSRect(x:x-185,y:y,width:size.width+24,height:size.height+24)
+                    precondition(safe.contains(fit(desired,in:safe)))
+                    tests += 1
+                }
+            }
+        }
+        print("Checked",sizes.count,"menu states at",size,"and",tests,"positions across",NSScreen.screens.count,"connected displays and three test rectangles")
+    }
+}
+
 @main @MainActor
 final class Controller: NSObject, NSApplicationDelegate {
     static var owner: Controller!
@@ -124,6 +186,10 @@ final class Controller: NSObject, NSApplicationDelegate {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let args = CommandLine.arguments
+        if args.count == 2 && args[1] == "--check-layout" {
+            MenuPlacement.check()
+            return
+        }
         if args.count == 2 && args[1] == "--login-status" {
             print(service.status == .enabled ? "enabled" : service.status == .requiresApproval ? "approval" : "off")
             return
@@ -154,7 +220,7 @@ final class Controller: NSObject, NSApplicationDelegate {
         item.button?.action = #selector(toggle)
         pop.behavior = .transient
         pop.appearance = NSAppearance(named:.darkAqua)
-        pop.contentViewController = NSHostingController(rootView:Panel(bridge:bridge))
+        pop.animates = false
         bridge.statusChanged = { [weak self] state in self?.icon(state) }
         bridge.launch()
         if CommandLine.arguments.contains("--enable-login") && !bridge.first && !bridge.login && !bridge.approval {
@@ -175,12 +241,44 @@ final class Controller: NSObject, NSApplicationDelegate {
         button.toolTip = "T32X · " + title
         button.setAccessibilityLabel("T32X · " + title)
     }
+    func fitShownMenu(_ host: NSHostingController<Panel>, on screen: NSScreen, measured: NSSize, record: Bool) {
+        guard pop.isShown, pop.contentViewController === host, let window = host.view.window else { return }
+        let safe = MenuPlacement.safeArea(screen)
+        let placed = MenuPlacement.fit(window.frame, in:safe)
+        if placed.origin != window.frame.origin { window.setFrameOrigin(placed.origin) }
+        host.view.layoutSubtreeIfNeeded()
+        guard record, CommandLine.arguments.contains("--verify-menu") else { return }
+        let content = window.convertToScreen(host.view.convert(host.view.bounds, to:nil))
+        let report: [String:Any] = [
+            "version":Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "dev", "process":ProcessInfo.processInfo.processIdentifier,
+            "screen":NSStringFromRect(screen.frame),"usable":NSStringFromRect(safe),
+            "popover":NSStringFromRect(window.frame),"content":NSStringFromRect(content),
+            "fits":safe.contains(window.frame) && window.frame.contains(content)
+                    && content.width >= measured.width && content.height >= measured.height
+        ]
+        if let bytes = try? JSONSerialization.data(withJSONObject:report, options:.sortedKeys) {
+            try? bytes.write(to:support.appendingPathComponent("menu-verification.json"), options:.atomic)
+        }
+    }
     @objc func toggle() {
         if pop.isShown { pop.performClose(nil); return }
-        guard let button = item.button else { return }
+        guard let button = item.button, let screen = button.window?.screen ?? NSScreen.main else { return }
         bridge.loginState()
         bridge.tick()
+        // Measure before AppKit chooses an anchor. Otherwise the first SwiftUI
+        // layout can grow an already positioned popover past the screen edge.
+        let (host, size) = MenuPlacement.measure(bridge)
+        pop.contentViewController = host
+        pop.contentSize = size
         pop.show(relativeTo:button.bounds,of:button,preferredEdge:.minY)
+        host.view.window?.makeKey()
+        fitShownMenu(host,on:screen,measured:size,record:false)
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.25) { [weak self,weak host] in
+            if let host { self?.fitShownMenu(host,on:screen,measured:size,record:true) }
+        }
+    }
+    func applicationDidChangeScreenParameters(_ note: Notification) {
+        if pop.isShown { pop.performClose(nil) }
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool) -> Bool {
         if !pop.isShown { toggle() }

@@ -21,7 +21,7 @@ The reference setup uses Apple silicon, macOS 27.3, T3 Code (Beta) 0.1.18, the C
 Review the [installer](install.sh), [build script](build.sh) and [security notes](SECURITY.md) first. Run these commands in Terminal.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/SamSpring/T32X.git
+git clone --branch v0.1.1 --depth 1 https://github.com/SamSpring/T32X.git
 cd T32X
 ./install.sh
 ```
