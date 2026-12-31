@@ -2,7 +2,7 @@
 
 Use **T3 Code** and **Codex** on the same Mac with one conversation history. Open a project in the T32X environment inside T3. Send a plain text message, wait for the answer, then continue in either app.
 
-[Setup and interactive example](https://samspring.github.io/T32X/) · [Report a bug](https://github.com/SamSpring/T32X/issues) · [Security](SECURITY.md)
+[Setup and interactive example](https://samspring.github.io/T32X/) · [Report a bug](https://github.com/SamSpring/T32X/issues) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 <img src="docs/menu.png" width="312" alt="T32X menu preview with synthetic project and chat counts">
 
@@ -60,4 +60,8 @@ python3 -B -m unittest discover -s tests
 
 The tests use generated IDs, temporary directories and simulated deliveries. They do not contact a model. The local bridge was checked with both desktop apps. The exported build was also tested in an isolated home with a real T3 authentication service and Codex reader, a simulated desktop client and a synthetic conversation. A fresh end-to-end test on an unrelated Mac remains outstanding.
 
-This repository contains source for inspection and personal setup. No open-source license has been selected.
+## License
+
+T32X is free and open source under the [MIT License](LICENSE). This license also covers the T32X source in [v0.1.1](https://github.com/SamSpring/T32X/tree/v0.1.1). Your usual Codex account limits and charges still apply.
+
+Copyright © 2026 SamSpring.
