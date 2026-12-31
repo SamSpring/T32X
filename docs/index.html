@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12111a">
+  <meta name="description" content="Use T3 Code and Codex on one Mac with a single conversation history. T32X is a local menu bar app you build from source.">
+  <meta property="og:title" content="T32X · One chat across T3 Code and Codex">
+  <meta property="og:description" content="Pick up a conversation in either desktop app on the same Mac. An experimental source build for macOS.">
+  <meta property="og:type" content="website">
+  <title>T32X · One chat across T3 Code and Codex</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+  <a href="./" class="brand"><span aria-hidden="true">⇄</span>T32X</a>
+  <nav aria-label="Main"><a href="#guide">Setup</a><a href="#questions">FAQ</a><a class="out" href="https://github.com/SamSpring/T32X">GitHub ↗</a></nav>
+</header>
+<main>
+  <section class="wrap hero">
+    <div>
+      <p class="eyebrow"><span class="dot"></span> Mac menu bar app <span>·</span> Experimental</p>
+      <h1>One chat across<br><em>T3 Code</em> and <strong>Codex.</strong></h1>
+      <p class="intro">Start in one app. After the reply, pick up the same conversation in the other. T32X keeps both views connected on your Mac.</p>
+      <div class="actions">
+        <a class="primary" href="#guide">Set up on Mac <span aria-hidden="true">↓</span></a>
+        <a href="https://github.com/SamSpring/T32X/tree/v0.1.0">Browse source ↗</a>
+      </div>
+      <p class="version">v0.1.0 &nbsp;·&nbsp; Build from source &nbsp;·&nbsp; Plain text</p>
+    </div>
+    <figure>
+      <div class="panel"><img src="menu.png" width="348" height="383" alt="T32X connected to T3 Code and Codex. The menu includes Stop T32X, Open at Login and Check for Updates."></div>
+      <figcaption>Mac menu preview with sample counts</figcaption>
+    </figure>
+  </section>
+  <section class="wrap demo" aria-labelledby="try">
+    <div class="caption">
+      <p class="kicker">How it works</p>
+      <h2 id="try">Try switching apps</h2>
+      <p>Codex keeps the original conversation. T3 shows its messages and sends your next question back to the same chat.</p>
+      <p>Switch the sample between apps to see what carries over. The demo runs entirely on this page.</p>
+    </div>
+    <div class="sample" data-app="T3 Code">
+      <div class="switch" role="group" aria-label="Preview an app">
+        <button type="button" aria-pressed="true">T3 Code</button><button type="button" aria-pressed="false">Codex</button>
+      </div>
+      <div class="room">Field notes <span>/</span> <b>Weekend trip</b></div>
+      <div class="chat" aria-live="polite">
+        <p class="prompt">Let’s call our campsite Fern. What should we pack for rain?</p>
+        <p>A rain fly, a groundsheet and dry bags.</p>
+        <p class="prompt">What did we name the campsite?</p>
+        <p>Fern.</p>
+      </div>
+      <div class="note"><span class="dot"></span><span id="shown" role="status">T3 Code · Same four messages</span></div>
+    </div>
+  </section>
+  <section class="wrap setup" id="guide">
+    <p class="kicker">Setup</p>
+    <h2>Build T32X on your Mac</h2>
+    <div class="cols">
+      <div>
+        <h3>Before you start</h3>
+        <p>Use a trusted Mac with macOS 14 or later, Xcode Command Line Tools and Python 3.11 or newer. Sign in to both desktop apps and enable the T3 command-line tool.</p>
+        <p>The bridge depends on specific app versions. <a href="https://github.com/SamSpring/T32X#compatibility">Check compatibility ↗</a></p>
+        <div class="warning"><b>Check your permissions.</b> Pairing lets T3 see eligible chats and send with their existing Codex permissions. Full access can run commands, edit files and use the network without asking.</div>
+      </div>
+      <ol>
+        <li><h3>Review the source</h3><p>Check the <a href="https://github.com/SamSpring/T32X/blob/v0.1.0/install.sh">installer ↗</a> before running these commands in Terminal.</p>
+          <div class="code"><pre id="commands">git clone --branch v0.1.0 --depth 1 https://github.com/SamSpring/T32X.git
+cd T32X
+./install.sh</pre><button type="button" id="copy">Copy commands</button></div>
+        </li>
+        <li><h3>Connect T3</h3><p>Use the two arrows in the menu bar. Choose <b>Connect T3</b>, review access, then accept the invitation in T3 Code.</p></li>
+        <li><h3>Open a chat under T32X</h3><p>Keep Codex open and wait for each reply before switching. Turn on <b>Open at Login</b> to start T32X and Codex when you sign in.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="wrap questions" id="questions">
+    <h2>Common questions</h2>
+    <details><summary>Where do my messages go?</summary><p>T32X runs on your Mac. It reads the local history and hands your text to Codex, which uses your usual account, network and quota. T3 can cache what it displays. T32X has no hosted message service.</p></details>
+    <details><summary>Which chats will I see?</summary><p>Eligible local Codex chats in your current account. Old imports, divergent histories, unsupported providers and ambiguous project matches can stay separate. T32X never merges or deletes them.</p></details>
+    <details><summary>Can I send from both apps at once?</summary><p>Wait until the current reply finishes. If a message looks stuck, check the original in Codex before trying again. Use Codex for files, approvals and tool details.</p></details>
+    <details><summary>Can I use it on my phone?</summary><p>This release supports the two desktop apps on the same Mac. It has no phone pairing or remote listener.</p></details>
+    <details><summary>How do I stop it or update it?</summary><p>Choose Stop T32X after a reply. Both desktop apps stay open. Check for Updates looks up newer versions on GitHub. Install builds the selected source on your Mac and restarts T32X.</p></details>
+  </section>
+</main>
+<footer class="wrap"><span>Independent project. Unaffiliated with OpenAI or T3 Code.</span><a href="https://github.com/SamSpring/T32X/issues">Report an issue ↗</a></footer>
+<script src="demo.js"></script>
+</body>
+</html>

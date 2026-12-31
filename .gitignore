@@ -1,0 +1,12 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.private/
+.build/
+.lab/
+.ruff_cache/
+.codex-attachments/
+*.app/
+*.sqlite*
+.env*
